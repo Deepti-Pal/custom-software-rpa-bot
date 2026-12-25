@@ -1,0 +1,33 @@
+Excel.LaunchExcel.LaunchAndOpenUnderExistingProcess Path: $'''C:\rpa-bot\records_sample.xlsx''' Visible: True ReadOnly: False Instance=> ExcelInstance
+Excel.ReadFromExcel.ReadAllCells Instance: ExcelInstance ReadAsText: True FirstLineIsHeader: True RangeValue=> ExcelData
+WebAutomation.LaunchEdge.LaunchEdge Url: $'''file:///C:/rpa-bot/web_form.html''' WindowState: WebAutomation.BrowserWindowState.Normal ClearCache: False ClearCookies: False WaitForPageToLoadTimeout: 60 Timeout: 60 BrowserInstance=> Browser
+SET RowNumber TO 2
+SET SuccessCount TO 0
+SET FailedCount TO 0
+LOOP FOREACH CurrentRow IN ExcelData
+    SET Failed TO False
+    BLOCK ErrorHandlingBlock
+ON BLOCK ERROR
+    SET Failed TO True
+    CONTINUE
+END
+        WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: $'''function ExecuteScript() {
+  document.getElementById("name").value = "%CurrentRow['Name']%";
+  document.getElementById("email").value = "%CurrentRow['Email']%";
+  document.getElementById("phone").value = "%CurrentRow['Phone']%";
+  document.getElementById("city").value = "%CurrentRow['City']%";
+  document.getElementById("submit").click();
+  return document.getElementById("result").textContent;
+}''' Result=> FormResult
+        Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: FormResult Column: $'''E''' Row: RowNumber
+    END
+    IF Failed = True THEN
+        Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: $'''FAILED: automation error''' Column: $'''E''' Row: RowNumber
+        Variables.IncreaseVariable Value: FailedCount IncrementValue: 1
+    ELSE
+        Variables.IncreaseVariable Value: SuccessCount IncrementValue: 1
+    END
+    Variables.IncreaseVariable Value: RowNumber IncrementValue: 1
+END
+Excel.CloseExcel.CloseAndSave Instance: ExcelInstance
+WebAutomation.CloseWebBrowser BrowserInstance: Browser

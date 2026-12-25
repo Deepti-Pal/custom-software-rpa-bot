@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Registration Intake Form</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 400px; margin: 40px auto; }
+    label, input { display: block; width: 100%; box-sizing: border-box; }
+    input { margin: 4px 0 14px; padding: 8px; }
+    button { padding: 8px 16px; cursor: pointer; }
+    #result { margin-top: 16px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>Registration Form</h1>
+  <form id="f" novalidate>
+    <label for="name">Name</label><input id="name">
+    <label for="email">Email</label><input id="email">
+    <label for="phone">Phone</label><input id="phone">
+    <label for="city">City</label><input id="city">
+    <button id="submit" type="submit">Submit</button>
+  </form>
+  <p id="result"></p>
+  <script>
+    const f = document.getElementById('f'), r = document.getElementById('result');
+    const v = id => document.getElementById(id).value.trim();
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      let m = 'SUCCESS';
+      if (!v('name')) m = 'FAILED: name missing';
+      else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))) m = 'FAILED: invalid email';
+      else if (!/^\d{10}$/.test(v('phone'))) m = 'FAILED: phone must be 10 digits';
+      else if (!v('city')) m = 'FAILED: city missing';
+      r.textContent = m;
+      f.reset();
+    });
+  </script>
+</body>
+</html>
